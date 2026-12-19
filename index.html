@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#241e2a">
+  <meta name="description" content="Один берег на закате и три спрятанные записки.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <title>Открытка</title>
+  <style>
+    :root{color-scheme:dark;--plum:#241e2a;--ink:#f6e8d9;--peach:#ffbe97;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif;font-family:var(--sans);background:var(--plum);color:var(--ink)}
+    *{box-sizing:border-box}
+    body{--ambience:url('./sunset.svg');margin:0;min-width:0;min-height:100vh;min-height:100svh;isolation:isolate;background:radial-gradient(ellipse at 50% 35%,#49323e,var(--plum) 83%)}
+    body[data-scene="bouquet"]{--ambience:url('./bouquet.svg')}
+    body::before{content:"";position:fixed;inset:-46px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#2c1f374a,#271f31aa),var(--ambience) center center/cover no-repeat;filter:blur(clamp(26px,5.5vmin,58px));opacity:.82}
+    button{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    button:focus-visible{outline:3px solid #fff0c1;outline-offset:3px}
+    main{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:100vh;min-height:100svh}
+    .postcard{--control-inset:clamp(.65rem,2.4vmin,1.35rem);position:relative;isolation:isolate;margin:0;width:min(100vw,100vh);width:min(100vw,100svh);max-width:100%;aspect-ratio:1/1}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;padding:0;border:0;clip-path:inset(50%);white-space:nowrap}
+    .scene{position:relative;width:100%;aspect-ratio:1/1;isolation:isolate;background:#9c6767}
+    [hidden]{display:none!important}
+    .scene--bouquet{background:#654150}
+    .scene--bouquet:not([hidden]){animation:bouquet-reveal .6s cubic-bezier(.21,.72,.26,1) both}
+    .scene--bouquet:not([hidden]) .spot--envelope .tooltip{animation:envelope-reveal .42s .17s ease-out both}
+    .scene img{display:block;height:100%;width:100%;image-rendering:pixelated;user-select:none;-webkit-user-drag:none}
+    .spot{--k:#ffefba;position:absolute;z-index:1;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:clamp(48px,12%,80px);height:clamp(48px,12%,80px);padding:0;border:0;border-radius:4px;cursor:pointer;background:transparent;color:var(--k)}
+    .spot .marker{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:1px;background:var(--k);box-shadow:0 0 0 2px #312339,0 0 9px 3px #ffd79a55;pointer-events:none;transition:opacity .15s,transform .15s}
+    .spot:focus-visible{outline:3px solid white;box-shadow:0 0 0 6px #382835}
+    .spot[data-seen="true"] .marker{opacity:.61}
+    .spot .tooltip{display:none;pointer-events:none;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#332737;color:#ffe7c9;padding:.33rem .56rem;border:1px solid #95747d;border-radius:3px;font:500 .78rem/1.2 var(--sans);white-space:nowrap;box-shadow:0 2px 6px #241e2a44}
+    .spot:focus-visible .tooltip{display:block}
+    @media(hover:hover){.spot:hover{z-index:2}.spot:hover .marker,.spot:focus-visible .marker{opacity:1;transform:translateX(-50%) scale(1.3)}.spot:hover .tooltip{display:block}}
+    .spot--envelope{--label-height:2.35rem;width:max(108px,30%);height:calc(max(48px,23%) + var(--label-height));transform:translate(-50%,calc(-50% + var(--label-height) / 2))}
+    .spot--envelope .tooltip{display:block;top:auto;bottom:0;font-size:.81rem;padding:.39rem .7rem;border-color:#e7ad91;box-shadow:0 2px 6px #241e2a99}
+    .spot--envelope:hover .tooltip{background:#442b3b}
+    .scene-tools{position:absolute;z-index:5;top:var(--control-inset);left:var(--control-inset);display:flex;align-items:center;gap:.45rem}
+    .tally{display:inline-flex;gap:4px;align-items:center;padding:8px 9px;border-radius:999px;background:#30233adc}
+    .tally i{height:6px;width:6px;border:1px solid #d5afa5;border-radius:1px;display:inline-block}
+    .tally i.on{background:var(--peach);border-color:var(--peach)}
+    body[data-scene="bouquet"] .tally{display:none}
+    .return-view{min-height:44px;padding:.45rem .8rem;border:0;border-radius:999px;color:#fff0df;background:#30233aed;font-size:.875rem;cursor:pointer}
+    .return-view:hover{background:#4b3043}
+    dialog{padding:0;border:1px solid #e8cfae;width:min(28rem,calc(100% - 2rem));max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);overflow:auto;background:#faedda;color:#422f3c;box-shadow:0 16px 70px #100c1855;color-scheme:light}
+    dialog::backdrop{background:rgb(24 17 30 / .71)}
+    dialog[open]{animation:note-unfold .4s cubic-bezier(.2,.72,.26,1) both}
+    dialog[open]::backdrop{animation:veil-in .32s ease-out both}
+    body:has(dialog[open]){overflow:hidden}
+    .paper{position:relative;padding:clamp(1.6rem,7vw,2.8rem);min-width:0;background:linear-gradient(145deg,#fff3e1,#f3e1cc)}
+    .paper-label{margin:0 3rem 1.7rem 0;display:flex;align-items:center;gap:.6rem;font:600 .75rem/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#76565d}
+    .paper-label svg{width:20px;height:20px;fill:#86555a}
+    .close-x{position:absolute;right:.65rem;top:.65rem;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;color:#674957;background:transparent;cursor:pointer}
+    .close-x:hover{background:#e8d3c4}
+    .close-x svg{display:block;width:18px;height:18px;stroke:currentColor}
+    .paper h2{color:#412d3a;font:400 clamp(2.15rem,6vw,2.9rem)/1.06 var(--serif);letter-spacing:-.035em;margin:0;overflow-wrap:anywhere;}
+    .note-text{margin:1rem 0 1.8rem;white-space:pre-wrap;overflow-wrap:anywhere;font:400 clamp(1.15rem,3.7vw,1.35rem)/1.6 var(--serif)}
+    .back{border:1px solid #b69491;border-radius:3px;color:#513744;background:transparent;min-height:44px;padding:.58rem 1.1rem;font:600 .93rem/1.3 var(--sans);cursor:pointer}
+    .back:hover{background:#efdbc9}
+    dialog button:focus-visible{outline-color:#724257}
+    .noscript{position:absolute;bottom:3%;left:5%;right:5%;margin:0 auto;width:max-content;max-width:90%;padding:.4rem .65rem;background:#30233aed;color:#fff0df;font-size:.875rem;text-align:center;border-radius:3px}
+    @keyframes note-unfold{from{opacity:0;transform:translateY(17px) scale(.972)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes veil-in{from{opacity:0}to{opacity:1}}
+    @keyframes bouquet-reveal{from{opacity:.28;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes envelope-reveal{from{opacity:.18}to{opacity:.98}}
+    @media(max-width:760px) and (orientation:portrait){.postcard{width:100%}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+    @media(forced-colors:active){.spot{border:1px dashed ButtonText}.spot .marker{background:ButtonText}.tally i.on{background:Highlight}.return-view{border:1px solid ButtonText}}
+
+    .dusk-sound{position:absolute;right:var(--control-inset,12px);top:var(--control-inset,12px);z-index:6;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#241c31c9;color:#fff4df;cursor:pointer;touch-action:manipulation}
+    .dusk-sound:hover,.dusk-sound:focus-visible{background:#241c31;outline-offset:3px}
+    .dusk-sound svg{width:22px;height:22px;display:block}
+    .dusk-sound[aria-pressed="false"] .dusk-waves,.dusk-sound[aria-pressed="true"] .dusk-silent{display:none}
+
+    .entry-gate{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:radial-gradient(ellipse at center,#24182d16,#24182d3d);transition:opacity .34s cubic-bezier(.2,.72,.26,1),visibility 0s linear .34s}
+    .entry-gate.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+    .entry-start{min-height:53px;min-width:132px;padding:.7rem 1.65rem;border:0;border-radius:999px;background:#ffe5bd;color:#362133;box-shadow:0 6px 25px #30203366;font:600 1.08rem/1.2 var(--sans);cursor:pointer;touch-action:manipulation;transition:background .18s ease,transform .18s ease}
+    .entry-start:hover{background:#fff0d7;transform:translateY(-1px)}
+    .entry-start:active{transform:translateY(1px)}
+    .entry-start:focus-visible{outline:2px solid #fff4e6;outline-offset:4px}
+  </style>
+  <script defer src="./notes.js"></script>
+  <script defer src="./shore.js"></script>
+</head>
+<body>
+  <main aria-label="Интерактивная открытка">
+    <figure class="postcard" id="postcard" aria-label="Берег с тремя записками">
+      <p class="sr-only" id="hint">Три вещи остались на берегу. Коснись любой, чтобы прочитать записку.</p>
+      <div class="scene" id="shore" role="group" aria-label="Предметы на берегу" aria-describedby="hint">
+        <img src="./sunset-animated.svg" alt="Пиксельный закат над морем. На песке лежат ракушка и бутылка с письмом, рядом стоит фонарь." draggable="false" width="500" height="500">
+        <button type="button" class="spot" style="--x:23%;--y:75%" data-note="shell" data-name="Ракушка" aria-label="Ракушка: открыть записку" aria-haspopup="dialog" aria-controls="letter"><span class="marker" aria-hidden="true"></span><span class="tooltip" aria-hidden="true">Ракушка</span></button>
+        <button type="button" class="spot" style="--x:52%;--y:68%" data-note="bottle" data-name="Бутылка с письмом" aria-label="Бутылка с письмом: открыть записку" aria-haspopup="dialog" aria-controls="letter"><span class="marker" aria-hidden="true"></span><span class="tooltip" aria-hidden="true">Бутылка с письмом</span></button>
+        <button type="button" class="spot" style="--x:78%;--y:80%" data-note="lantern" data-name="Фонарь" aria-label="Фонарь: открыть записку" aria-haspopup="dialog" aria-controls="letter"><span class="marker" aria-hidden="true"></span><span class="tooltip" aria-hidden="true">Фонарь</span></button>
+      </div>
+      <div class="scene scene--bouquet" id="bouquet" role="group" aria-label="Букет с конвертом" aria-describedby="hint" hidden>
+        <img src="./bouquet.svg" alt="Пиксельный букет розовых и персиковых цветов с лентой и кремовым конвертом." draggable="false" width="500" height="500">
+        <button type="button" class="spot spot--envelope" id="envelope" style="--x:62%;--y:61%" data-note="envelope" data-name="Конверт" aria-label="Открыть конверт" aria-haspopup="dialog" aria-controls="letter"><span class="tooltip" aria-hidden="true">Открыть конверт</span></button>
+      </div>
+      <div class="scene-tools">
+        <span class="tally" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="progress" class="sr-only" role="status" aria-live="polite" aria-atomic="true">Открыто записок: 0 из 3</span>
+        <button type="button" class="return-view" id="return-view" aria-controls="shore bouquet" hidden>К букету</button>
+      </div>
+      <button type="button" class="dusk-sound" id="dusk-sound" aria-label="Включить музыку" aria-pressed="false" title="Включить музыку">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 9.5h4L12 6v12l-4.5-3.5h-4z"/>
+              <path class="dusk-waves" d="M15.5 9a4 4 0 0 1 0 6m2.8-8.3a7.4 7.4 0 0 1 0 10.6"/>
+              <path class="dusk-silent" d="m16 10 4 4m0-4-4 4"/>
+            </svg>
+          </button>
+      <div class="entry-gate" id="entry-gate" hidden>
+        <button type="button" class="entry-start" id="entry-start" data-start>Начать</button>
+      </div>
+      <noscript><p class="noscript">Чтобы открыть записки на берегу, включи JavaScript.</p></noscript>
+    </figure>
+  </main>
+  <dialog id="letter" aria-labelledby="note-title" aria-describedby="note-body">
+    <article class="paper">
+      <button class="close-x" type="button" aria-label="Закрыть записку" autofocus><svg viewBox="0 0 20 20" aria-hidden="true" fill="none"><path d="m4 4 12 12M16 4 4 16" stroke-width="1.7"/></svg></button>
+      <p class="paper-label"><svg viewBox="0 0 22 22" aria-hidden="true"><path fill-rule="evenodd" d="M4 2h10v2h2v2h2v14H4zm2 2v14h10V8h-4V4zm1 6h7v1.5H7zm0 3h6v1.5H7z"/></svg>Записка с берега</p>
+      <h2 id="note-title"></h2><p class="note-text" id="note-body"></p>
+      <button class="back" type="button">Вернуться на берег</button>
+    </article>
+  </dialog>
+  <audio id="dusk-audio" src="./dusk.mp3" preload="none" loop></audio>
+  <script src="./music.js?v=entry" defer></script>
+  <script src="./entry.js" defer></script>
+</body>
+</html>
